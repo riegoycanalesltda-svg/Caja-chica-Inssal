@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulario Caja Chica</title>
+  <meta name="description" content="Formulario HTML para control de caja chica con ingresos, egresos, saldo en tiempo real e informe PDF por fechas." />
+  <!-- PWA -->
+  <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22Caja%20Chica%22%2C%22short_name%22%3A%22Caja%20Chica%22%2C%22description%22%3A%22Control%20de%20caja%20chica%20con%20ingresos%2C%20egresos%20y%20reportes%20PDF%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f7f6f2%22%2C%22theme_color%22%3A%22%2301696f%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2527http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%3D%270%200%20512%20512%2527%253E%253Crect%2520width%3D%2527512%2527%2520height%3D%2527512%2527%2520rx%3D%2527100%2527%2520fill%3D%2527%252301696f%2527%2F%253E%253Crect%2520x%3D%2527100%2527%2520y%3D%2527130%2527%2520width%3D%2527312%2527%2520height%3D%2527252%2527%2520rx%3D%252760%2527%2520stroke%3D%2527white%2527%2520stroke-width%3D%252730%2527%2520fill%3D%2527none%2527%2F%253E%253Cpath%2520d%3D%2527M170%2520210h172M170%2520270h120%2527%2520stroke%3D%2527white%2527%2520stroke-width%3D%252730%2527%2520stroke-linecap%3D%2527round%2527%2F%253E%253Ccircle%2520cx%3D%2527340%2527%2520cy%3D%2527320%2527%2520r%3D%252730%2527%2520fill%3D%2527white%2527%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Caja Chica" />
+  <meta name="theme-color" content="#01696f" />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=zodiak@500,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-full: 9999px;
+      --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --color-bg: #f7f6f2;
+      --color-surface: #f9f8f5;
+      --color-surface-2: #fbfbf9;
+      --color-surface-offset: #f3f0ec;
+      --color-border: #d4d1ca;
+      --color-divider: #dcd9d5;
+      --color-text: #28251d;
+      --color-text-muted: #7a7974;
+      --color-text-faint: #bab9b4;
+      --color-text-inverse: #f9f8f4;
+      --color-primary: #01696f;
+      --color-primary-hover: #0c4e54;
+      --color-primary-highlight: #cedcd8;
+      --color-success: #437a22;
+      --color-success-highlight: #d4dfcc;
+      --color-error: #a13544;
+      --color-error-highlight: #dececb;
+      --shadow-sm: 0 1px 2px rgba(40, 37, 29, 0.06);
+      --shadow-md: 0 10px 24px rgba(40, 37, 29, 0.08);
+      --content-wide: 1200px;
+      --font-body: 'Satoshi', 'Inter', sans-serif;
+      --font-display: 'Zodiak', 'Georgia', serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614;
+      --color-surface: #1c1b19;
+      --color-surface-2: #201f1d;
+      --color-surface-offset: #22211f;
+      --color-border: #393836;
+      --color-divider: #262523;
+      --color-text: #cdccca;
+      --color-text-muted: #9a9893;
+      --color-text-faint: #6e6c67;
+      --color-text-inverse: #171614;
+      --color-primary: #4f98a3;
+      --color-primary-hover: #227f8b;
+      --color-primary-highlight: #313b3b;
+      --color-success: #6daa45;
+      --color-success-highlight: #3a4435;
+      --color-error: #dd6974;
+      --color-error-highlight: #574848;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      color: var(--color-text);
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 25%),
+        var(--color-bg);
+    }
+    img, svg { display: block; max-width: 100%; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; }
+    a, button, input, textarea, select {
+      transition: color var(--transition-interactive), background var(--transition-interactive), border-color var(--transition-interactive), box-shadow var(--transition-interactive), transform var(--transition-interactive);
+    }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: absolute; left: var(--space-4); top: -4rem; background: var(--color-primary); color: var(--color-text-inverse);
+      padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); z-index: 10;
+    }
+    .skip-link:focus { top: var(--space-4); }
+    .container { width: min(calc(100% - 2rem), var(--content-wide)); margin: 0 auto; }
+    .header {
+      position: sticky; top: 0; z-index: 5; backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+    .header__inner {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+      padding: var(--space-4) 0;
+    }
+    .brand { display: flex; align-items: center; gap: var(--space-3); }
+    .logo { width: 42px; height: 42px; color: var(--color-primary); }
+    .brand__title { font-family: var(--font-display); font-size: var(--text-lg); line-height: 1; }
+    .brand__meta { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .theme-toggle {
+      min-width: 44px; min-height: 44px; display: inline-grid; place-items: center;
+      border-radius: var(--radius-full); background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+      box-shadow: var(--shadow-sm);
+    }
+    main { padding: var(--space-8) 0 var(--space-12); }
+    .hero {
+      display: grid; gap: var(--space-6); margin-bottom: var(--space-8);
+      grid-template-columns: 1.3fr 0.9fr;
+    }
+    .hero-card, .panel {
+      background: var(--color-surface);
+      border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+    }
+    .hero-card { padding: clamp(var(--space-6), 4vw, var(--space-10)); }
+    .hero-card h1 {
+      font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.06; max-width: 16ch; margin-bottom: var(--space-4);
+    }
+    .hero-card p { max-width: 60ch; color: var(--color-text-muted); }
+    .summary {
+      display: grid; gap: var(--space-4); align-content: start; padding: var(--space-6);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)), var(--color-surface));
+    }
+    .summary__value { font-size: var(--text-2xl); font-weight: 700; line-height: 1; }
+    .summary__label { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .summary__group {
+      padding: var(--space-4); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-surface-2) 88%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+    }
+    .grid {
+      display: grid; gap: var(--space-6);
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: var(--space-6);
+    }
+    .panel { padding: var(--space-6); }
+    .panel h2 {
+      font-family: var(--font-display); font-size: var(--text-xl); margin-bottom: var(--space-2);
+    }
+    .panel > p { color: var(--color-text-muted); margin-bottom: var(--space-5); }
+    .button-row { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
+    .btn {
+      min-height: 46px; padding: 0.85rem 1.1rem; border-radius: var(--radius-full); font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+      border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn--primary { background: var(--color-primary); color: var(--color-text-inverse); }
+    .btn--primary:hover { background: var(--color-primary-hover); }
+    .btn--success { background: var(--color-success); color: var(--color-text-inverse); }
+    .btn--success:hover { filter: brightness(0.95); }
+    .btn--danger { background: var(--color-error); color: var(--color-text-inverse); }
+    .btn--danger:hover { filter: brightness(0.95); }
+    .btn--ghost {
+      background: transparent; color: var(--color-text); border-color: color-mix(in srgb, var(--color-text) 12%, transparent);
+    }
+    .form-card {
+      display: none; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-surface-offset);
+      border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+    .form-card.active { display: block; }
+    form { display: grid; gap: var(--space-4); }
+    .field-grid { display: grid; gap: var(--space-4); grid-template-columns: 1fr 1fr; }
+    .field { display: grid; gap: var(--space-2); }
+    .field label { font-size: var(--text-sm); font-weight: 700; }
+    .field input, .field textarea, .field select {
+      width: 100%; min-height: 46px; padding: 0.85rem 0.95rem; border-radius: var(--radius-md);
+      border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+      background: var(--color-surface-2);
+    }
+    .field textarea { min-height: 124px; resize: vertical; }
+    .hint { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .status {
+      margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)); color: var(--color-text);
+      display: none;
+    }
+    .status.active { display: block; }
+    .filters {
+      display: grid; gap: var(--space-4); grid-template-columns: 1fr 1fr 1fr auto; align-items: end;
+      margin-bottom: var(--space-5);
+    }
+    .report-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .table-wrap {
+      overflow: auto; border-radius: var(--radius-lg); border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+      background: var(--color-surface-2);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    thead th {
+      text-align: left; font-size: var(--text-sm); padding: var(--space-4); background: var(--color-surface-offset);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+    tbody td {
+      padding: var(--space-4); border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .type-badge {
+      display: inline-flex; align-items: center; padding: 0.28rem 0.7rem; border-radius: var(--radius-full);
+      font-size: var(--text-xs); font-weight: 700;
+    }
+    .type-badge--ingreso { background: var(--color-success-highlight); color: var(--color-success); }
+    .type-badge--egreso { background: var(--color-error-highlight); color: var(--color-error); }
+    .empty {
+      padding: var(--space-8); text-align: center; color: var(--color-text-muted);
+    }
+    .footer-note { margin-top: var(--space-4); color: var(--color-text-muted); font-size: var(--text-sm); }
+    @media (max-width: 980px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      main { padding-top: var(--space-6); }
+      .header__inner { align-items: flex-start; }
+      .field-grid, .filters { grid-template-columns: 1fr; }
+      .button-row, .report-actions { flex-direction: column; }
+      .btn { width: 100%; }
+      .hero-card h1 { max-width: 12ch; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="header">
+    <div class="container header__inner">
+      <div class="brand" aria-label="Control de caja chica">
+        <svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="7" y="14" width="50" height="36" rx="10" stroke="currentColor" stroke-width="4"/>
+          <path d="M21 25H43" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <path d="M21 33H37" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="45" cy="42" r="5" fill="currentColor"/>
+        </svg>
+        <div>
+          <div class="brand__title">Caja chica</div>
+          <div class="brand__meta">Ingresos, egresos y reporte PDF por fechas</div>
+        </div>
+      </div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido" class="container">
+    <section class="hero" aria-labelledby="titulo-principal">
+      <article class="hero-card">
+        <h1 id="titulo-principal">Formulario de caja chica con saldo en tiempo real</h1>
+        <p>Registra ingresos y egresos, visualiza el saldo restante al instante y genera un informe PDF filtrado por día, semana, mes o rango personalizado.</p>
+      </article>
+      <aside class="summary panel" aria-label="Resumen del fondo">
+        <div class="summary__group">
+          <div class="summary__label">Saldo actual</div>
+          <div class="summary__value" id="saldoActual">$0</div>
+        </div>
+        <div class="summary__group">
+          <div class="summary__label">Total ingresos</div>
+          <div class="summary__value" id="totalIngresos">$0</div>
+        </div>
+        <div class="summary__group">
+          <div class="summary__label">Total egresos</div>
+          <div class="summary__value" id="totalEgresos">$0</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid" aria-label="Registro y reportes">
+      <article class="panel">
+        <h2>Registro de movimientos</h2>
+        <p>Selecciona el tipo de movimiento y completa los datos requeridos.</p>
+
+        <div class="button-row" role="group" aria-label="Tipos de movimiento">
+          <button class="btn btn--success" type="button" id="btnIngreso">Ingreso de dinero</button>
+          <button class="btn btn--danger" type="button" id="btnEgreso">Egreso de dinero</button>
+          <button class="btn btn--ghost" type="button" id="btnOcultar">Ocultar formulario</button>
+        </div>
+
+        <div class="form-card" id="panelIngreso" aria-live="polite">
+          <form id="formIngreso">
+            <div class="field-grid">
+              <div class="field">
+                <label for="fechaIngreso">Fecha de ingreso</label>
+                <input id="fechaIngreso" name="fechaIngreso" type="date" required />
+              </div>
+              <div class="field">
+                <label for="montoIngreso">Monto</label>
+                <input id="montoIngreso" name="montoIngreso" type="number" min="0" step="0.01" placeholder="0" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="detalleIngreso">Detalle del ingreso</label>
+              <textarea id="detalleIngreso" name="detalleIngreso" placeholder="Describe el origen del ingreso" required></textarea>
+            </div>
+            <div class="button-row">
+              <button class="btn btn--success" type="submit">Guardar ingreso</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-card" id="panelEgreso" aria-live="polite">
+          <form id="formEgreso">
+            <div class="field-grid">
+              <div class="field">
+                <label for="fechaEgreso">Fecha de egreso</label>
+                <input id="fechaEgreso" name="fechaEgreso" type="date" required />
+              </div>
+              <div class="field">
+                <label for="montoEgreso">Monto</label>
+                <input id="montoEgreso" name="montoEgreso" type="number" min="0" step="0.01" placeholder="0" required />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="codigoProyecto">Código de proyecto</label>
+                <input id="codigoProyecto" name="codigoProyecto" type="text" placeholder="Ej. OBRA-001" required />
+              </div>
+              <div class="field">
+                <label for="categoriaEgreso">Categoría</label>
+                <select id="categoriaEgreso" name="categoriaEgreso" required>
+                  <option value="">Selecciona una categoría</option>
+                  <option>Materiales menores</option>
+                  <option>Transporte</option>
+                  <option>Peajes</option>
+                  <option>Combustible</option>
+                  <option>Herramientas menores</option>
+                  <option>Otro</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="detalleEgreso">Descripción del gasto</label>
+              <textarea id="detalleEgreso" name="detalleEgreso" placeholder="Explica de qué se trata el gasto" required></textarea>
+            </div>
+            <div class="button-row">
+              <button class="btn btn--danger" type="submit">Guardar egreso</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="status" id="estadoFormulario" role="status" aria-live="polite"></div>
+      </article>
+
+      <article class="panel">
+        <h2>Informe PDF</h2>
+        <p>Filtra los movimientos por día, semana, mes o rango personalizado y genera un reporte en PDF.</p>
+
+        <div class="filters">
+          <div class="field">
+            <label for="tipoFiltro">Tipo de período</label>
+            <select id="tipoFiltro">
+              <option value="dia">Día específico</option>
+              <option value="semana">Semana</option>
+              <option value="mes">Mes</option>
+              <option value="rango">Rango personalizado</option>
+            </select>
+          </div>
+          <div class="field" id="campoFechaSimple">
+            <label for="fechaFiltro">Fecha</label>
+            <input id="fechaFiltro" type="date" />
+          </div>
+          <div class="field" id="campoDesde" hidden>
+            <label for="fechaDesde">Desde</label>
+            <input id="fechaDesde" type="date" />
+          </div>
+          <div class="field" id="campoHasta" hidden>
+            <label for="fechaHasta">Hasta</label>
+            <input id="fechaHasta" type="date" />
+          </div>
+          <div class="report-actions">
+            <button class="btn btn--primary" type="button" id="btnPdf">Emitir informe PDF</button>
+            <button class="btn btn--ghost" type="button" id="btnLimpiar">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <p class="hint">El informe incluirá tipo de movimiento, fecha, proyecto, detalle, monto y saldo acumulado dentro del período filtrado.</p>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="tabla-movimientos">
+      <h2 id="tabla-movimientos">Movimientos registrados</h2>
+      <p>El saldo se recalcula automáticamente con cada ingreso y egreso registrado.</p>
+      <div style="display:flex; justify-content:flex-end; margin-bottom:var(--space-4);">
+        <button class="btn btn--danger" type="button" id="btnBorrarTodo" style="font-size:var(--text-sm);">🗑 Borrar todos los datos</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Fecha</th>
+              <th>Monto</th>
+              <th>Proyecto</th>
+              <th>Categoría</th>
+              <th>Detalle</th>
+              <th>Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody">
+            <tr><td class="empty" colspan="7">Todavía no hay movimientos registrados.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footer-note">Los datos se guardan automáticamente en este dispositivo. Para borrar todos los movimientos, usa el botón "Borrar todos los datos".</p>
+    </section>
+  </main>
+
+  <script>
+    // ── LocalStorage persistence ──────────────────────────────────────────────
+    const STORAGE_KEY = 'cajachica_movimientos_v1';
+
+    function saveMovimientos() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(movimientos));
+      } catch (e) {
+        showStatus('Advertencia: no se pudo guardar en el almacenamiento local.');
+      }
+    }
+
+    function loadMovimientos() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            movimientos.push(...parsed);
+          }
+        }
+      } catch (e) {
+        // datos corruptos, empezamos limpio
+      }
+    }
+
+    const movimientos = [];
+    const panelIngreso = document.getElementById('panelIngreso');
+    const panelEgreso = document.getElementById('panelEgreso');
+    const btnIngreso = document.getElementById('btnIngreso');
+    const btnEgreso = document.getElementById('btnEgreso');
+    const btnOcultar = document.getElementById('btnOcultar');
+    const formIngreso = document.getElementById('formIngreso');
+    const formEgreso = document.getElementById('formEgreso');
+    const tablaBody = document.getElementById('tablaBody');
+    const saldoActual = document.getElementById('saldoActual');
+    const totalIngresos = document.getElementById('totalIngresos');
+    const totalEgresos = document.getElementById('totalEgresos');
+    const estadoFormulario = document.getElementById('estadoFormulario');
+    const tipoFiltro = document.getElementById('tipoFiltro');
+    const fechaFiltro = document.getElementById('fechaFiltro');
+    const fechaDesde = document.getElementById('fechaDesde');
+    const fechaHasta = document.getElementById('fechaHasta');
+    const campoFechaSimple = document.getElementById('campoFechaSimple');
+    const campoDesde = document.getElementById('campoDesde');
+    const campoHasta = document.getElementById('campoHasta');
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('fechaIngreso').value = today;
+    document.getElementById('fechaEgreso').value = today;
+    fechaFiltro.value = today;
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(value || 0);
+    }
+
+    function parseISODate(dateString) {
+      const [year, month, day] = dateString.split('-').map(Number);
+      return new Date(year, month - 1, day, 12, 0, 0);
+    }
+
+    function showStatus(message) {
+      estadoFormulario.textContent = message;
+      estadoFormulario.classList.add('active');
+      window.clearTimeout(showStatus._timer);
+      showStatus._timer = window.setTimeout(() => estadoFormulario.classList.remove('active'), 3200);
+    }
+
+    function togglePanel(type) {
+      panelIngreso.classList.toggle('active', type === 'ingreso');
+      panelEgreso.classList.toggle('active', type === 'egreso');
+    }
+
+    btnIngreso.addEventListener('click', () => togglePanel('ingreso'));
+    btnEgreso.addEventListener('click', () => togglePanel('egreso'));
+    btnOcultar.addEventListener('click', () => togglePanel('ninguno'));
+
+    function sortMovimientos() {
+      movimientos.sort((a, b) => {
+        if (a.fecha === b.fecha) return a.createdAt - b.createdAt;
+        return a.fecha.localeCompare(b.fecha);
+      });
+    }
+
+    function calcularResumen() {
+      const totalIn = movimientos.filter(m => m.tipo === 'ingreso').reduce((sum, m) => sum + m.monto, 0);
+      const totalOut = movimientos.filter(m => m.tipo === 'egreso').reduce((sum, m) => sum + m.monto, 0);
+      saldoActual.textContent = formatMoney(totalIn - totalOut);
+      totalIngresos.textContent = formatMoney(totalIn);
+      totalEgresos.textContent = formatMoney(totalOut);
+    }
+
+    function renderTable() {
+      sortMovimientos();
+      calcularResumen();
+      if (!movimientos.length) {
+        tablaBody.innerHTML = '<tr><td class="empty" colspan="7">Todavía no hay movimientos registrados.</td></tr>';
+        return;
+      }
+      let runningBalance = 0;
+      tablaBody.innerHTML = movimientos.map(mov => {
+        runningBalance += mov.tipo === 'ingreso' ? mov.monto : -mov.monto;
+        return `
+          <tr>
+            <td><span class="type-badge type-badge--${mov.tipo}">${mov.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'}</span></td>
+            <td>${mov.fecha}</td>
+            <td>${formatMoney(mov.monto)}</td>
+            <td>${mov.codigoProyecto || '—'}</td>
+            <td>${mov.categoria || '—'}</td>
+            <td>${mov.detalle}</td>
+            <td>${formatMoney(runningBalance)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    formIngreso.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const fecha = document.getElementById('fechaIngreso').value;
+      const monto = Number(document.getElementById('montoIngreso').value);
+      const detalle = document.getElementById('detalleIngreso').value.trim();
+      if (!fecha || monto <= 0 || !detalle) {
+        showStatus('Completa la fecha, el monto y el detalle del ingreso.');
+        return;
+      }
+      movimientos.push({ tipo: 'ingreso', fecha, monto, codigoProyecto: '', categoria: '', detalle, createdAt: Date.now() + Math.random() });
+      saveMovimientos();
+      formIngreso.reset();
+      document.getElementById('fechaIngreso').value = today;
+      renderTable();
+      showStatus('Ingreso registrado correctamente.');
+    });
+
+    formEgreso.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const fecha = document.getElementById('fechaEgreso').value;
+      const monto = Number(document.getElementById('montoEgreso').value);
+      const codigoProyecto = document.getElementById('codigoProyecto').value.trim();
+      const categoria = document.getElementById('categoriaEgreso').value;
+      const detalle = document.getElementById('detalleEgreso').value.trim();
+      const saldo = movimientos.reduce((sum, mov) => sum + (mov.tipo === 'ingreso' ? mov.monto : -mov.monto), 0);
+      if (!fecha || monto <= 0 || !codigoProyecto || !categoria || !detalle) {
+        showStatus('Completa todos los campos del egreso antes de guardar.');
+        return;
+      }
+      if (monto > saldo) {
+        showStatus('El egreso no puede ser mayor que el saldo disponible.');
+        return;
+      }
+      movimientos.push({ tipo: 'egreso', fecha, monto, codigoProyecto, categoria, detalle, createdAt: Date.now() + Math.random() });
+      saveMovimientos();
+      formEgreso.reset();
+      document.getElementById('fechaEgreso').value = today;
+      renderTable();
+      showStatus('Egreso registrado correctamente.');
+    });
+
+    function startOfWeek(date) {
+      const copy = new Date(date);
+      const day = copy.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      copy.setDate(copy.getDate() + diff);
+      copy.setHours(0, 0, 0, 0);
+      return copy;
+    }
+
+    function endOfWeek(date) {
+      const copy = startOfWeek(date);
+      copy.setDate(copy.getDate() + 6);
+      copy.setHours(23, 59, 59, 999);
+      return copy;
+    }
+
+    function getDateRange() {
+      const mode = tipoFiltro.value;
+      if (mode === 'rango') {
+        if (!fechaDesde.value || !fechaHasta.value) return null;
+        return { start: parseISODate(fechaDesde.value), end: parseISODate(fechaHasta.value), label: `Rango ${fechaDesde.value} a ${fechaHasta.value}` };
+      }
+      if (!fechaFiltro.value) return null;
+      const base = parseISODate(fechaFiltro.value);
+      if (mode === 'dia') {
+        return { start: parseISODate(fechaFiltro.value), end: parseISODate(fechaFiltro.value), label: `Día ${fechaFiltro.value}` };
+      }
+      if (mode === 'semana') {
+        return { start: startOfWeek(base), end: endOfWeek(base), label: `Semana de ${startOfWeek(base).toISOString().slice(0,10)} a ${endOfWeek(base).toISOString().slice(0,10)}` };
+      }
+      const start = new Date(base.getFullYear(), base.getMonth(), 1, 0, 0, 0);
+      const end = new Date(base.getFullYear(), base.getMonth() + 1, 0, 23, 59, 59, 999);
+      return { start, end, label: `Mes ${String(base.getMonth() + 1).padStart(2, '0')}-${base.getFullYear()}` };
+    }
+
+    function filterMovimientos() {
+      const range = getDateRange();
+      if (!range) return null;
+      const filtered = [...movimientos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.createdAt - b.createdAt).filter(mov => {
+        const date = parseISODate(mov.fecha);
+        return date >= range.start && date <= range.end;
+      });
+      return { range, filtered };
+    }
+
+    function updateFilterFields() {
+      const mode = tipoFiltro.value;
+      const useRange = mode === 'rango';
+      campoFechaSimple.hidden = useRange;
+      campoDesde.hidden = !useRange;
+      campoHasta.hidden = !useRange;
+    }
+
+    tipoFiltro.addEventListener('change', updateFilterFields);
+    updateFilterFields();
+
+    document.getElementById('btnLimpiar').addEventListener('click', () => {
+      tipoFiltro.value = 'dia';
+      fechaFiltro.value = today;
+      fechaDesde.value = '';
+      fechaHasta.value = '';
+      updateFilterFields();
+      showStatus('Filtros reiniciados.');
+    });
+
+    document.getElementById('btnPdf').addEventListener('click', () => {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showStatus('La librería PDF todavía no está lista. Intenta nuevamente en unos segundos.');
+        return;
+      }
+      const data = filterMovimientos();
+      if (!data) {
+        showStatus('Selecciona fechas válidas para generar el informe.');
+        return;
+      }
+      if (!data.filtered.length) {
+        showStatus('No hay movimientos en el período seleccionado.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const rows = [];
+      let saldoPeriodo = 0;
+      let totalIn = 0;
+      let totalOut = 0;
+
+      data.filtered.forEach(mov => {
+        saldoPeriodo += mov.tipo === 'ingreso' ? mov.monto : -mov.monto;
+        if (mov.tipo === 'ingreso') totalIn += mov.monto; else totalOut += mov.monto;
+        rows.push([
+          mov.tipo === 'ingreso' ? 'Ingreso' : 'Egreso',
+          mov.fecha,
+          formatMoney(mov.monto),
+          mov.codigoProyecto || '—',
+          mov.categoria || '—',
+          mov.detalle,
+          formatMoney(saldoPeriodo)
+        ]);
+      });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text('Informe de movimientos de caja chica', 14, 16);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(`Período: ${data.range.label}`, 14, 24);
+      doc.text(`Ingresos: ${formatMoney(totalIn)} | Egresos: ${formatMoney(totalOut)} | Saldo del período: ${formatMoney(totalIn - totalOut)}`, 14, 30);
+      doc.autoTable({
+        startY: 36,
+        head: [['Tipo', 'Fecha', 'Monto', 'Proyecto', 'Categoría', 'Detalle', 'Saldo']],
+        body: rows,
+        styles: { fontSize: 9, cellPadding: 2.6, overflow: 'linebreak' },
+        headStyles: { fillColor: [1, 105, 111] },
+        alternateRowStyles: { fillColor: [247, 246, 242] },
+        columnStyles: {
+          0: { cellWidth: 22 },
+          1: { cellWidth: 24 },
+          2: { cellWidth: 28 },
+          3: { cellWidth: 30 },
+          4: { cellWidth: 32 },
+          5: { cellWidth: 92 },
+          6: { cellWidth: 28 }
+        },
+        margin: { left: 14, right: 14 }
+      });
+      doc.save(`informe-caja-chica-${new Date().toISOString().slice(0,10)}.pdf`);
+      showStatus('Informe PDF generado correctamente.');
+    });
+
+    (function () {
+      const toggle = document.querySelector('[data-theme-toggle]');
+      const root = document.documentElement;
+      let mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', mode);
+      function renderIcon() {
+        toggle.innerHTML = mode === 'dark'
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+          : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        toggle.setAttribute('aria-label', mode === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+      }
+      renderIcon();
+      toggle.addEventListener('click', () => {
+        mode = mode === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', mode);
+        renderIcon();
+      });
+    })();
+
+    loadMovimientos();
+    renderTable();
+
+    // Botón borrar todos los datos
+    document.getElementById('btnBorrarTodo').addEventListener('click', () => {
+      if (confirm('¿Estás seguro de que deseas borrar TODOS los movimientos? Esta acción no se puede deshacer.')) {
+        movimientos.length = 0;
+        saveMovimientos();
+        renderTable();
+        showStatus('Todos los movimientos han sido eliminados.');
+      }
+    });
+
+    // ── Service Worker (PWA offline) ──────────────────────────────────────────
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE = 'cajachica-v1';
+        const ASSETS = [self.location.href];
+        self.addEventListener('install', e => {
+          e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', e => {
+          e.waitUntil(caches.keys().then(keys =>
+            Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+          ));
+          self.clients.claim();
+        });
+        self.addEventListener('fetch', e => {
+          e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+        });
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
+    }
+  </script>
+</body>
+</html>
